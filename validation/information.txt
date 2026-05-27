@@ -1,0 +1,78 @@
+- indenter(sphere)
+	initial position --> X=0.665mm, Y=0.458mm, Z=0.665mm
+	R = 0.4mm	(radius of sphere)
+	y_min,0 = Y - radius = 58um
+	
+- profile
+	target_sag = 5um, focal_length ~ 0.88 mm (for elastomer propagation)
+
+- elastomer
+	initial reference height = 50um	(from indentation.yaml, assume that maximum influenced height is smaller than this value)
+	initial maximum height = 55um	(from indentation.yaml)
+	to find propagation depth(y) and phase difference (dphi),
+		dphi = k_0 * (n_el - 1.0) * (hmap - 50um)		(applied as a form of exp(1j*k_0*(n_el - 1.0)*(hmap - 50um)), k_0 = 2pi/lambda_0)
+		y = focal length		(physical base thickness, although initial reference height is used in simulation, in reality, the base thickness is equal to focal length and profile is put on the top.)
+		
+- penetration depth
+	dy = total steps * dt * |y_vel| --> indenter position can be tracked, dy = d(center of indenter)
+	the radius of the circle on the base height xz plane --> r^2 = R^2 -  {dy - (y_min,0 - initial_ref_height)}^2 : (can find interecting area in 2d)
+
+	
+
+
+	
+
+속도는 0.5 m/s 고정
+1. 2000 steps (penetration depth = 42.0 um)
+==================================================
+ [FEM 성능 측정 결과 리포트]
+ - 1. 초기화(Meshing 등): 23.6301 초 (25.2%)
+ - 2. 메인 연산(시뮬레이션): 67.9982 초 (72.5%)
+ - 1스텝당 평균 연산 속도: 33.999 ms/step
+ ------------------------------------------------
+ 🌟 전체 파이프라인 총 소모 시간: 93.8351 초
+==================================================
+==================================================
+ [MPM 성능 측정 결과 리포트]
+ - 초기화(파티클 생성 등): 0.3809 초 (0.8%)
+ - 메인 연산(힘, 적분 등): 46.1247 초 (98.9%)
+ - 1스텝당 평균 연산 속도: 23.062 ms/step
+ ------------------------------------------------
+ 🌟 전체 파이프라인 총 소모 시간: 46.6330 초
+==================================================
+2. 1000 steps (penetration depth = 17um)
+==================================================
+ [FEM 성능 측정 결과 리포트]
+ - 1. 초기화(Meshing 등): 23.7456 초 (39.5%)
+ - 2. 메인 연산(시뮬레이션): 34.1843 초 (56.8%)
+ - 1스텝당 평균 연산 속도: 34.184 ms/step
+ ------------------------------------------------
+ 🌟 전체 파이프라인 총 소모 시간: 60.1417 초
+==================================================
+==================================================
+ [MPM 성능 측정 결과 리포트]
+ - 초기화(파티클 생성 등): 0.3793 초 (1.9%)
+ - 메인 연산(힘, 적분 등): 19.5805 초 (97.5%)
+ - 1스텝당 평균 연산 속도: 19.581 ms/step
+ ------------------------------------------------
+ 🌟 전체 파이프라인 총 소모 시간: 20.0802 초
+==================================================
+3. 2000 steps with flat surface (penetration depth = 42.0um)
+==================================================
+ [FEM 성능 측정 결과 리포트]
+ - 1. 초기화(Meshing 등): 25.8609 초 (26.3%)
+ - 2. 메인 연산(시뮬레이션): 70.5235 초 (71.6%)
+ - 1스텝당 평균 연산 속도: 35.262 ms/step
+ ------------------------------------------------
+ 🌟 전체 파이프라인 총 소모 시간: 98.4488 초
+==================================================
+==================================================
+ [MPM 성능 측정 결과 리포트]
+ - 초기화(파티클 생성 등): 0.3940 초 (1.0%)
+ - 메인 연산(힘, 적분 등): 40.6368 초 (98.7%)
+ - 1스텝당 평균 연산 속도: 20.318 ms/step
+ ------------------------------------------------
+ 🌟 전체 파이프라인 총 소모 시간: 41.1561 초
+==================================================
+sphere형태의 indenter를 이용하면서 cartesian grid를 이용하는 mpm_sim에서는 artifact가 심하게 생김. (특히 cell-crossing artifact로 checkerboard, periodic dots, cross-shaped ripple, ...)
+fem_sim에서는 다면체 이산화에 의한 artifact와 oversampling artifact 발생 (콕콕 찍힌 점, 삼각형 기반 메쉬 형성에 따른 꼭짓점에 의한 artifact)
