@@ -1,0 +1,29 @@
+# Simulation Configuration
+device: "cuda:0"     # GPU 사용, CPU로 실행하려면 "cpu"로 변경
+dt: 5.0e-8           # 타임스텝 (제시해주신 값 유지)
+steps: 2000
+gravity: [0.0, 0.0, 0.0]
+pixel_size: 2.6e-6
+sampling: 3          # FEM 구조 생성 시 해상도 조절용 참조값으로 활용
+
+# Mask Profile
+mask_path: "mla_heightmap_512.npy"
+profile_hmax: 5.0e-6
+mask_thickness: 50.0e-6
+res: [512, 512]
+
+# Material
+E: 1.0e5
+nu: 0.4
+density: 1000.0
+
+# Indenter (Kinematic Rigid)
+ind_path: "sphere.stl"
+ind_vel: [0.0, -0.5, 0.0]
+
+contact_query_radius: 0.01
+
+# Visualization
+output_dir: "output"
+save_gif: true
+show_window: true
